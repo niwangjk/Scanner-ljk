@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Scanner LJK Presisi - 1-50 PG</title>
+<title>Scanner LJK Lebar Penuh - 1-50 PG</title>
 <style>
   * { box-sizing: border-box; font-family: sans-serif; }
   body { background: #f1f5f9; color: #1e293b; margin: 0; padding: 12px; }
@@ -22,10 +22,10 @@
   .key-box { width: 100%; border: none; background: transparent; text-align: center; font-weight: 800; font-size: 0.95rem; color: #0f172a; text-transform: uppercase; outline: none; }
   .key-cell:focus-within { border-color: #2563eb; background: #eff6ff; }
   
-  /* Kotak panduan ramping sesuai proporsi asli tabel 5x25 */
+  /* Kotak panduan diperlebar penuh ke kanan dan kiri (padding 2%) */
   .cam-box { display: none; position: relative; width: 100%; background: #000; border-radius: 8px; overflow: hidden; margin-top: 8px; }
   video { width: 100%; display: block; }
-  .guide-overlay { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: center; padding: 0 7%; }
+  .guide-overlay { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: center; padding: 0 2%; }
   .guide-blk { border: 2px solid #22c55e; background: rgba(34, 197, 94, 0.12); height: 11.5%; position: relative; }
   .guide-blk span { position: absolute; top: -15px; left: 0; background: #22c55e; color: #000; font-size: 0.62rem; font-weight: bold; padding: 1px 5px; }
   .guide-gap { height: 3%; }
@@ -41,9 +41,9 @@
 <body>
 
 <div class="card">
-  <h1>📷 Scanner LJK Presisi - 1–50 PG</h1>
+  <h1>📷 Scanner LJK Lebar Penuh - 1–50 PG</h1>
   <div style="font-size:0.82rem; color:#475569;">
-    Isi kunci jawaban (1–50), buka kamera, lalu arahkan dua kotak hijau ramping ke <b>Blok A1–E25</b> dan <b>Blok A26–E50</b>.
+    Isi kunci jawaban (1–50), buka kamera, lalu paskan <b>Blok A1–E25</b> dan <b>Blok A26–E50</b> ke dalam dua kotak hijau lebar.
   </div>
 </div>
 
@@ -165,8 +165,8 @@ window.addEventListener('DOMContentLoaded', function() {
     const d = ctx.getImageData(0, 0, w, h).data;
     const lum = (x, y) => { const i = (y * w + x) * 4; return (d[i] + d[i+1] + d[i+2]) / 3; };
 
-    // Koordinat sesuai kotak panduan ramping (padding 7%, tinggi blok 11.5%, jarak antar blok 3%)
-    const x0 = w * 0.07, x1 = w * 0.93, cw = (x1 - x0) / 25;
+    // Koordinat sesuai kotak panduan lebar (padding 2%, tinggi blok 11.5%, jarak antar blok 3%)
+    const x0 = w * 0.02, x1 = w * 0.98, cw = (x1 - x0) / 25;
     const blocks = [
       { y0: h * 0.370, y1: h * 0.485 },
       { y0: h * 0.515, y1: h * 0.630 }
