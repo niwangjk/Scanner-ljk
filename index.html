@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scanner LJK Presisi - 1-50 PG</title>
+<style>
+  * { box-sizing: border-box; font-family: sans-serif; }
+  body { background: #f1f5f9; color: #1e293b; margin: 0; padding: 12px; }
+  .card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  h1 { font-size: 1.15rem; margin: 0 0 6px; }
+  h2 { font-size: 1rem; margin: 0 0 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .row { display: flex; gap: 8px; margin-bottom: 8px; }
+  button { flex: 1; background: #2563eb; color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: bold; font-size: 0.9rem; cursor: pointer; }
+  button.green { background: #059669; }
+  button.red { background: #dc2626; }
+  button.btn-reset { flex: none; background: #fee2e2; color: #b91c1c; padding: 5px 10px; font-size: 0.75rem; border-radius: 6px; }
+  select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem; margin-bottom: 8px; }
+  .key-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 8px; }
+  .key-cell { display: flex; align-items: center; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px 5px; }
+  .key-num { font-size: 0.75rem; font-weight: bold; color: #64748b; width: 22px; }
+  .key-box { width: 100%; border: none; background: transparent; text-align: center; font-weight: 800; font-size: 0.95rem; color: #0f172a; text-transform: uppercase; outline: none; }
+  .key-cell:focus-within { border-color: #2563eb; background: #eff6ff; }
+  
+  /* Kotak panduan ramping sesuai proporsi asli tabel 5x25 */
+  .cam-box { display: none; position: relative; width: 100%; background: #000; border-radius: 8px; overflow: hidden; margin-top: 8px; }
+  video { width: 100%; display: block; }
+  .guide-overlay { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: center; padding: 0 7%; }
+  .guide-blk { border: 2px solid #22c55e; background: rgba(34, 197, 94, 0.12); height: 11.5%; position: relative; }
+  .guide-blk span { position: absolute; top: -15px; left: 0; background: #22c55e; color: #000; font-size: 0.62rem; font-weight: bold; padding: 1px 5px; }
+  .guide-gap { height: 3%; }
+
+  .res-box { display: none; background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px; border-radius: 8px; margin-top: 10px; }
+  .score { font-size: 2.4rem; font-weight: 800; color: #16a34a; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 8px; font-size: 0.75rem; }
+  .pill { padding: 4px 2px; text-align: center; border-radius: 4px; font-weight: bold; }
+  .ok { background: #dcfce7; color: #166534; }
+  .no { background: #fee2e2; color: #991b1b; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>📷 Scanner LJK Presisi - 1–50 PG</h1>
+  <div style="font-size:0.82rem; color:#475569;">
+    Isi kunci jawaban (1–50), buka kamera, lalu arahkan dua kotak hijau ramping ke <b>Blok A1–E25</b> dan <b>Blok A26–E50</b>.
+  </div>
+</div>
+
+<div class="card">
+  <h2>
+    <span>1. Kunci Jawaban (01–50)</span>
+    <button class="btn-reset" id="btnReset">🗑️ Hapus</button>
+  </h2>
+  <div class="key-grid" id="keyGrid"></div>
+  <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#475569;">
+    <span>Aktif: <b id="lblCount">0</b> soal</span>
+    <span id="lblStatus" style="color:#d97706;">Isi kunci dulu</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span>2. Koreksi Kamera LJK Siswa</span></h2>
+  <select id="selMax">
+    <option value="100">Skor Maksimal: 100 Poin</option>
+    <option value="80">Skor Maksimal: 80 Poin</option>
+    <option value="raw">Hitung Jumlah Benar (1 Soal = 1 Poin)</option>
+  </select>
+  <div class="row">
+    <button class="green" id="btnStartCam">📸 Buka Kamera Panduan</button>
+  </div>
+
+  <div class="cam-box" id="camBox">
+    <video id="vid" autoplay playsinline></video>
+    <div class="guide-overlay">
+      <div class="guide-blk"><span>BLOK 1: A1 – E25</span></div>
+      <div class="guide-gap"></div>
+      <div class="guide-blk"><span>BLOK 2: A26 – E50</span></div>
+    </div>
+    <div style="padding:10px; background:#0f172a; display:flex; gap:8px;">
+      <button class="green" id="btnSnap">✅ Jepret & Koreksi</button>
+      <button class="red" id="btnStop" style="flex:0.4;">Tutup</button>
+    </div>
+  </div>
+
+  <div class="res-box" id="boxRes">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div><small id="lblScoreTitle">NILAI AKHIR</small><div class="score" id="lblScore">0</div></div>
+      <div style="text-align:right; font-size:0.85rem;">
+        <div>✅ Benar: <b id="lblOk">0</b></div>
+        <div>❌ Salah/Kosong: <b id="lblNo">0</b></div>
+      </div>
+    </div>
+    <div class="grid" id="gridRes"></div>
+  </div>
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+  const keyGrid = document.getElementById('keyGrid');
+  const inputs = [];
+  const saved = (localStorage.getItem('ljk_key_50') || '').padEnd(50, ' ');
+
+  for (let i = 0; i < 50; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'key-cell';
+    const num = (i + 1 < 10 ? '0' : '') + (i + 1) + '.';
+    cell.innerHTML = `<span class="key-num">${num}</span><input type="text" class="key-box" maxlength="1" value="${saved[i] !== ' ' ? saved[i] : ''}">`;
+    const inp = cell.querySelector('input');
+    inp.addEventListener('input', () => {
+      inp.value = inp.value.toUpperCase().replace(/[^A-E]/g, '');
+      updateState();
+      if (inp.value && i < 49) inputs[i + 1].focus();
+    });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !inp.value && i > 0) inputs[i - 1].focus();
+    });
+    inputs.push(inp);
+    keyGrid.appendChild(cell);
+  }
+
+  function updateState() {
+    const arr = inputs.map(x => x.value.toUpperCase());
+    const n = arr.filter(Boolean).length;
+    document.getElementById('lblCount').textContent = n;
+    localStorage.setItem('ljk_key_50', arr.map(v => v || ' ').join(''));
+    const st = document.getElementById('lblStatus');
+    st.textContent = n > 0 ? `✅ Siap (${n} Soal)` : 'Isi kunci dulu';
+    st.style.color = n > 0 ? '#16a34a' : '#d97706';
+  }
+  updateState();
+
+  document.getElementById('btnReset').onclick = () => {
+    if (confirm('Hapus semua kunci?')) { inputs.forEach(x => x.value = ''); updateState(); inputs[0].focus(); }
+  };
+
+  let stream = null;
+  const vid = document.getElementById('vid');
+  const camBox = document.getElementById('camBox');
+
+  document.getElementById('btnStartCam').onclick = async () => {
+    if (!inputs.some(x => x.value !== '')) { alert('Isi kunci jawaban dulu pada Bagian 1!'); return; }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } });
+      vid.srcObject = stream;
+      camBox.style.display = 'block';
+      document.getElementById('boxRes').style.display = 'none';
+    } catch (err) {
+      alert('Gagal membuka kamera. Pastikan izin kamera di Chrome aktif.');
+    }
+  };
+
+  document.getElementById('btnStop').onclick = () => {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    camBox.style.display = 'none';
+  };
+
+  document.getElementById('btnSnap').onclick = () => {
+    const cvs = document.createElement('canvas');
+    const w = vid.videoWidth, h = vid.videoHeight;
+    cvs.width = w; cvs.height = h;
+    const ctx = cvs.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(vid, 0, 0, w, h);
+
+    const d = ctx.getImageData(0, 0, w, h).data;
+    const lum = (x, y) => { const i = (y * w + x) * 4; return (d[i] + d[i+1] + d[i+2]) / 3; };
+
+    // Koordinat sesuai kotak panduan ramping (padding 7%, tinggi blok 11.5%, jarak antar blok 3%)
+    const x0 = w * 0.07, x1 = w * 0.93, cw = (x1 - x0) / 25;
+    const blocks = [
+      { y0: h * 0.370, y1: h * 0.485 },
+      { y0: h * 0.515, y1: h * 0.630 }
+    ];
+
+    const kArr = inputs.map(x => x.value.toUpperCase());
+    const activeIdx = [];
+    kArr.forEach((v, i) => { if (v) activeIdx.push(i); });
+
+    const abc = ['A', 'B', 'C', 'D', 'E'];
+    const grid = document.getElementById('gridRes');
+    grid.innerHTML = '';
+    let ok = 0;
+
+    activeIdx.forEach(q => {
+      const blk = blocks[q < 25 ? 0 : 1], col = q % 25;
+      const rh = (blk.y1 - blk.y0) / 5;
+      const cx0 = x0 + col * cw;
+      const scores = [];
+
+      for (let o = 0; o < 5; o++) {
+        const bx0 = Math.floor(cx0 + cw * 0.22), bx1 = Math.floor(cx0 + cw * 0.78);
+        const by0 = Math.floor(blk.y0 + o * rh + rh * 0.22), by1 = Math.floor(blk.y0 + o * rh + rh * 0.78);
+        let dark = 0, cnt = 0;
+        for (let yy = by0; yy <= by1; yy++) {
+          for (let xx = bx0; xx <= bx1; xx++) { dark += (255 - lum(xx, yy)); cnt++; }
+        }
+        scores.push(cnt > 0 ? dark / cnt : 0);
+      }
+
+      const sorted = [...scores].sort((a, b) => a - b);
+      const median = sorted[2], maxVal = sorted[4];
+      const ans = (maxVal - median > 14 && maxVal < 205) ? abc[scores.indexOf(maxVal)] : '-';
+
+      const benar = ans !== '-' && ans === kArr[q];
+      if (benar) ok++;
+      const div = document.createElement('div');
+      div.className = 'pill ' + (benar ? 'ok' : 'no');
+      div.textContent = `${q + 1}:${ans}(${kArr[q]})`;
+      grid.appendChild(div);
+    });
+
+    const tot = activeIdx.length, mode = document.getElementById('selMax').value;
+    document.getElementById('lblScoreTitle').textContent = `NILAI AKHIR (${tot} SOAL)`;
+    document.getElementById('lblScore').textContent = mode === 'raw' ? ok : ((ok / tot) * parseInt(mode)).toFixed(1).replace(/\.0$/, '');
+    document.getElementById('lblOk').textContent = ok;
+    document.getElementById('lblNo').textContent = tot - ok;
+    document.getElementById('boxRes').style.display = 'block';
+  };
+});
+</script>
+</body>
+</html>
